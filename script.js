@@ -250,6 +250,7 @@ function initApp(){
     if(activeScene){ breadcrumb.textContent = activeScene.dataset.name; activeScene.scrollTop = 0; }
 
     setHash(target);
+    syncMobile();
     document.dispatchEvent(new CustomEvent('scenechange', { detail: target }));
   }
 
@@ -267,6 +268,7 @@ function initApp(){
     const titleEl = detail ? detail.querySelector('h3') : null;
     if(titleEl) breadcrumb.textContent = scene.dataset.name + ' / ' + titleEl.textContent.toUpperCase();
     setHash(sceneId + '/' + projectId);
+    syncMobile();
   }
 
   function closeProject(sceneId){
@@ -278,6 +280,23 @@ function initApp(){
     scene.scrollTop = 0;
     breadcrumb.textContent = scene.dataset.name;
     setHash(sceneId);
+    syncMobile();
+  }
+
+  // Celular: marca la pestaña activa y avisa al CSS si se está en una
+  // sección de proyectos (is-projects) o dentro de una ficha (is-detail).
+  const mobile = window.matchMedia('(max-width: 720px)');
+  function syncMobile(){
+    const scene = document.querySelector('.scene.active');
+    if(!scene) return;
+    const cl = document.body.classList;
+    cl.toggle('is-projects', !!scene.querySelector('.project-index'));
+    cl.toggle('is-detail', !!scene.querySelector('.project-detail:not([hidden])'));
+    document.querySelectorAll('.sec-tabs button').forEach(b=>{
+      const on = b.dataset.goto === scene.id;
+      if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if(on && mobile.matches) b.parentElement.scrollLeft = b.offsetLeft - 60;
+    });
   }
 
   // openPath('seccion') u openPath('seccion/proyecto')
@@ -313,7 +332,12 @@ function initApp(){
   document.querySelectorAll('.detail-back').forEach(btn=> btn.addEventListener('click', ()=> closeProject(btn.dataset.scene)));
 
   // Si la URL trae un #hash al cargar, abre esa escena directamente
-  document.querySelectorAll('[data-open]').forEach(btn=> btn.addEventListener('click', ()=> openPath(btn.dataset.open)));
+  document.querySelectorAll('[data-open]').forEach(btn=> btn.addEventListener('click', ()=>{
+    // En celular la barra de Inicio funciona como las historias: el toque
+    // cambia de proyecto y el botón grande es el que lo abre.
+    if(mobile.matches && btn.classList.contains('stage-pick')) return;
+    openPath(btn.dataset.open);
+  }));
   if(location.hash){ restoring = true; openPath(location.hash.slice(1)); restoring = false; }
   hydrateScene(document.querySelector('.scene.active'));
 
@@ -639,18 +663,30 @@ function initApp(){
       if(running) timer = setTimeout(()=> show(index + 1), 7000);
     }
     function show(i){
-      index = i % layers.length;
+      index = (i + layers.length) % layers.length;
       layers.forEach((l,n)=> l.classList.toggle('is-on', n === index));
       picks.forEach((p,n)=> p.classList.toggle('is-on', n === index));
-      openBtn.textContent = 'Ver ' + picks[index].querySelector('b').textContent;
+      const small = document.createElement('small');
+      small.textContent = picks[index].querySelector('span').textContent;
+      openBtn.replaceChildren('Ver ' + picks[index].querySelector('b').textContent, small);
+      openBtn.style.setProperty('--item-color', colors[picks[index].dataset.color]);
       openBtn.dataset.open = picks[index].dataset.open;
       sync();
     }
     picks.forEach((p,i)=>{
       const choose = ()=>{ auto = false; if(i !== index) show(i); else sync(); };
       if(canHover) p.addEventListener('pointerenter', choose);
+      p.addEventListener('click', ()=>{ if(mobile.matches) choose(); });
       p.addEventListener('focus', ()=>{ if(p.matches(':focus-visible')) choose(); });
     });
+    // Deslizar con el dedo: siguiente o anterior
+    let x0 = null, y0 = 0;
+    home.addEventListener('touchstart', e=>{ x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive:true });
+    home.addEventListener('touchend', e=>{
+      if(x0 === null || !mobile.matches) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4){ auto = false; show(index + (dx < 0 ? 1 : -1)); }
+    }, { passive:true });
     function paintPause(){
       pauseBtn.classList.toggle('is-paused', paused);
       pauseBtn.setAttribute('aria-label', paused ? 'Reproducir el fondo' : 'Pausar el fondo');
