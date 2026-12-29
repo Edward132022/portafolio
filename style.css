@@ -511,7 +511,8 @@ p{ line-height:1.65; color:var(--muted); font-size:15.5px; max-width:62ch; }
    Diseño propio para pantallas de hasta 720px (no es el de computador
    encogido): Inicio como historias, menú de 4 botones, pestañas de
    proyectos arriba, portadas de borde a borde y el video primero. */
-.nav-projects, .sec-tabs, .about-photo, #stageOpen small{ display:none; }
+.nav-projects, .sec-tabs, .about-photo, #stageOpen small,
+.stage-count, .stage-next, .next-project, .detail-back .cel{ display:none; }
 
 @media (max-width:720px){
   :root{ --nav-h:60px; --pad:20px; }
@@ -532,12 +533,11 @@ p{ line-height:1.65; color:var(--muted); font-size:15.5px; max-width:62ch; }
   .is-projects .nav-projects{ color:var(--accent); }
 
   /* Pestañas de proyectos */
-  .is-projects:not(.is-detail) .sec-tabs{ display:flex; }
+  .is-stuck:not(.is-detail) .sec-tabs{ display:flex; }
   .sec-tabs{ position:fixed; z-index:45; top:0; left:0; right:0; height:52px; gap:0; justify-content:space-between; padding:0 var(--pad); overflow-x:auto; scrollbar-width:none; background:var(--bg); border-bottom:1px solid var(--line); }
   .sec-tabs::-webkit-scrollbar{ display:none; }
   .sec-tabs button{ flex-shrink:0; height:52px; font-size:14.5px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent; }
   .sec-tabs button[aria-current]{ color:var(--text); border-color:var(--accent); }
-  .is-projects:not(.is-detail) .scene.active{ padding-top:78px; }
 
   /* Títulos rellenos: el contorno se enreda en tamaño pequeño */
   .banner-outline{ color:var(--accent); -webkit-text-stroke:0; font-size:clamp(3rem, 15.5vw, 4.6rem); line-height:1.08; }
@@ -627,3 +627,33 @@ p{ line-height:1.65; color:var(--muted); font-size:15.5px; max-width:62ch; }
 }
 @media (max-width:720px) and (max-height:560px){ .hero-sub{ display:none; } }
 @media (max-width:374px){ .sec-tabs button{ font-size:13.5px; } }
+
+/* ---------- 18. CELULAR: TODOS LOS PROYECTOS ----------
+   Una sola lista: con bajar aparecen todos. Los cuadros de arriba dicen
+   qué categorías hay y qué proyectos tiene cada una. */
+@media (max-width:720px){
+  .detail-back .pc{ display:none; } .detail-back .cel{ display:inline; }
+  .all-title{ font-size:clamp(3rem, 15.5vw, 4.6rem); line-height:1.1; }
+  .all-hint{ font-size:16px; line-height:1.45; color:var(--text); margin-top:2px; }
+  .all-cats{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .all-cat{ display:flex; flex-direction:column; justify-content:flex-start; min-height:68px; padding:12px 14px; text-align:left; border-radius:4px; background:var(--accent); color:#0a0a10; }
+  .all-cat b{ display:block; font-size:16.5px; font-weight:700; line-height:1.2; }
+  .all-cat span{ display:block; margin-top:4px; font-size:14px; line-height:1.3; font-weight:500; }
+  .all-cat:active{ opacity:.8; }
+  .all-group{ padding-top:34px; scroll-margin-top:30px; }
+  .all-group h3{ font-size:clamp(2.1rem, 10vw, 3rem); line-height:1.12; color:var(--accent); margin-bottom:14px; }
+
+  .project-detail > .next-project{ display:block; order:7; margin:36px calc(var(--pad) * -1) 0; }
+  .project-detail > .detail-back.is-bottom{ order:8; margin-top:8px; padding:18px 0; border:0; }
+  .next-project .wi-cover{ aspect-ratio:16/9; }
+  .next-project .wi-desc{ display:none; }
+  .next-project .wi-tag{ color:var(--text); }
+
+  .stage-count{ display:block; position:absolute; z-index:3; top:38px; left:var(--pad); font-size:14px; font-weight:600; text-shadow:0 1px 6px rgba(0,0,0,.7); }
+  .stage-pause{ top:22px; }
+  .stage-next{ display:grid; place-items:center; position:absolute; z-index:3; right:14px; top:27%; width:52px; height:52px; border-radius:50%; background:rgba(10,10,16,.72); }
+  .stage-next svg{ width:26px; height:26px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .stage-next:active{ background:var(--bg); }
+  .project-detail > .next-project{ width:calc(100% + var(--pad) * 2); }
+  .detail-links .btn, .contact-cv{ font-family:var(--body); font-size:15.5px; font-weight:600; letter-spacing:0; text-transform:none; text-align:center; min-height:54px; padding:8px 12px; }
+}

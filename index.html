@@ -85,8 +85,8 @@
       <span class="lbl">Sobre mí</span><span class="dot"></span>
     </button>
     <!-- Solo en celular: reemplaza a los cuatro botones de proyectos, que
-         pasan a ser pestañas arriba (.sec-tabs) -->
-    <button class="nav-projects" type="button" data-goto="experiencias-interactivas">
+         pasan a una sola lista con todo (script.js, bloque 0c) -->
+    <button class="nav-projects" type="button" data-goto="proyectos">
       <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>
       <span class="lbl">Proyectos</span>
     </button>
@@ -112,12 +112,8 @@
     </button>
   </nav>
 
-  <!-- Pestañas de proyectos (solo en celular) -->
+  <!-- Categorías de proyectos (solo en celular; las llena script.js, bloque 0c) -->
   <div class="sec-tabs" role="navigation" aria-label="Tipos de proyecto">
-    <button type="button" data-goto="experiencias-interactivas">Experiencias</button>
-    <button type="button" data-goto="apps-web">Apps y web</button>
-    <button type="button" data-goto="hardware">Hardware</button>
-    <button type="button" data-goto="visual-3d">3D y visual</button>
   </div>
 
   <!-- Acá script.js inyecta el contenido de /sections/*.html -->

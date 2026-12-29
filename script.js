@@ -4,6 +4,7 @@
    0. Carga de secciones (fetch de /sections/*.html) + configuración de
       qué secciones y proyectos se muestran
    0b. Aplicar visibilidad y etiquetas de estado (dentro de initApp)
+   0c. Lista con todos los proyectos (celular)
    1. Colores de canal
    2. Navegación entre escenas (goTo)
    3. Lista → detalle dentro de cada sección de proyectos
@@ -142,6 +143,64 @@ function initApp(){
     }
   });
 
+  /* ---------- 0c. TODOS LOS PROYECTOS (celular) ----------
+     En celular los proyectos no están repartidos en secciones: se arma una
+     sola lista con todos, separados por categoría. Sale de las mismas filas
+     de /sections/, así que un proyecto nuevo aparece acá sin hacer nada. */
+  const mobile = window.matchMedia('(max-width: 720px)');
+  const groups = [...document.querySelectorAll('.nav-item')]
+    .map(nav=> ({ id: nav.dataset.target, color: nav.dataset.color, short: nav.querySelector('.lbl').textContent, scene: document.getElementById(nav.dataset.target) }))
+    .filter(g=> g.scene && g.scene.querySelector('.work-item'));
+  // "FeelSong y De Campamento" o, si hay más de dos, "Múlaga25, Blue Whale y más"
+  const nombres = rows=>{
+    const n = rows.map(r=> r.querySelector('.wi-title').textContent.split(' · ')[0]);
+    return n.length > 2 ? n.slice(0, 2).join(', ') + ' y más' : n.join(' y ');
+  };
+  const all = document.createElement('section');
+  all.className = 'scene'; all.id = 'proyectos'; all.dataset.name = 'PROYECTOS';
+  all.innerHTML = '<h2 class="all-title">Proyectos</h2><p class="all-hint">Toca una categoría o baja para verlos todos.</p><div class="all-cats"></div>';
+  groups.forEach(g=>{
+    const rows = [...g.scene.querySelectorAll('.work-item')];
+    const goGroup = ()=> document.getElementById('g-' + g.id).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+
+    const cat = document.createElement('button');
+    cat.type = 'button'; cat.className = 'all-cat'; cat.style.setProperty('--accent', 'var(--' + g.color + ')');
+    cat.innerHTML = '<b></b><span></span>';
+    cat.firstChild.textContent = g.short; cat.lastChild.textContent = nombres(rows);
+    cat.addEventListener('click', goGroup);
+    all.querySelector('.all-cats').append(cat);
+
+    const tab = document.createElement('button');
+    tab.type = 'button'; tab.dataset.group = g.id; tab.textContent = g.short;
+    tab.style.setProperty('--accent', 'var(--' + g.color + ')');
+    tab.addEventListener('click', goGroup);
+    document.querySelector('.sec-tabs').append(tab);
+
+    const box = document.createElement('div');
+    box.className = 'all-group'; box.id = 'g-' + g.id; box.style.setProperty('--accent', 'var(--' + g.color + ')');
+    const h = document.createElement('h3');
+    h.textContent = g.scene.querySelector('.banner-outline').textContent;
+    const list = document.createElement('div'); list.className = 'work-list';
+    rows.forEach(row=>{
+      const c = row.cloneNode(true);
+      c.dataset.open = c.dataset.scene + '/' + c.dataset.target;
+      delete c.dataset.scene; delete c.dataset.target;
+      list.append(c);
+    });
+    box.append(h, list); all.append(box);
+  });
+  document.getElementById('scenesContainer').append(all);
+
+  // Al final de cada ficha: el proyecto que sigue
+  const order = [...all.querySelectorAll('.work-item')];
+  order.forEach((row, i)=>{
+    const detail = document.getElementById(row.dataset.open.split('/')[1]);
+    const next = order[(i + 1) % order.length].cloneNode(true);
+    next.classList.add('next-project');
+    next.querySelector('.wi-tag').textContent = 'Siguiente proyecto';
+    if(detail) detail.append(next);
+  });
+
   /* ---------- 1. COLORES DE CANAL ----------
      Lee los valores hex definidos en :root (style.css) para poder
      usarlos desde JS: tanto para pintar el nav/HUD como para el canvas
@@ -218,17 +277,30 @@ function initApp(){
 
   // Guarda la vista en la URL (#seccion o #seccion/proyecto). Así funciona
   // el botón "atrás" y se puede compartir el link directo de un proyecto.
+  let openingDetail = false; // true mientras se abre una ficha directamente
   let restoring = false; // true mientras se responde al botón atrás/adelante
   function setHash(path){
     if(restoring || location.hash === '#' + path) return;
     history.pushState(null, '', '#' + path);
   }
 
+  let allScroll = 0; // dónde iba en la lista de todos los proyectos
   function goTo(target){
+    // En celular las secciones de proyectos viven en la lista completa
+    const group = groups.find(g=> g.id === target);
+    if(mobile.matches && group && !openingDetail){
+      goTo('proyectos');
+      document.getElementById('g-' + target).scrollIntoView();
+      return;
+    }
+    if(!mobile.matches && target === 'proyectos') target = groups[0].id;
+
     const current = document.querySelector('.scene.active');
+    const fromDetail = !!(current && current.querySelector('.project-detail:not([hidden])'));
     if(current && current.id === target){
       // Ya estamos en la sección: si hay una ficha abierta, vuelve a la lista
-      if(current.querySelector('.project-detail:not([hidden])')) closeProject(target);
+      if(fromDetail && !openingDetail) closeProject(target);
+      else if(target === 'proyectos') current.scrollTo({ top:0, behavior: reduceMotion ? 'auto' : 'smooth' });
       return;
     }
 
@@ -247,7 +319,11 @@ function initApp(){
 
     const activeScene = document.getElementById(target);
     hydrateScene(activeScene);
-    if(activeScene){ breadcrumb.textContent = activeScene.dataset.name; activeScene.scrollTop = 0; }
+    if(activeScene){
+      breadcrumb.textContent = activeScene.dataset.name;
+      // Al volver de una ficha, la lista queda donde iba
+      activeScene.scrollTop = target === 'proyectos' && fromDetail ? allScroll : 0;
+    }
 
     setHash(target);
     syncMobile();
@@ -274,6 +350,7 @@ function initApp(){
   function closeProject(sceneId){
     const scene = document.getElementById(sceneId);
     if(!scene) return;
+    if(mobile.matches){ goTo('proyectos'); return; }
     pauseMainVideos(scene);
     scene.querySelector('.project-index').hidden = false;
     scene.querySelectorAll('.project-detail').forEach(d=> d.hidden = true);
@@ -285,19 +362,32 @@ function initApp(){
 
   // Celular: marca la pestaña activa y avisa al CSS si se está en una
   // sección de proyectos (is-projects) o dentro de una ficha (is-detail).
-  const mobile = window.matchMedia('(max-width: 720px)');
   function syncMobile(){
     const scene = document.querySelector('.scene.active');
     if(!scene) return;
     const cl = document.body.classList;
-    cl.toggle('is-projects', !!scene.querySelector('.project-index'));
+    cl.toggle('is-projects', scene === all || !!scene.querySelector('.project-index'));
     cl.toggle('is-detail', !!scene.querySelector('.project-detail:not([hidden])'));
+    if(scene === all) spyGroups(); else cl.remove('is-stuck');
+  }
+
+  // Marca la categoría que se está viendo. La barra de arriba aparece
+  // cuando los cuadros de categorías ya quedaron atrás.
+  function spyGroups(){
+    if(!all.classList.contains('active')) return;
+    allScroll = all.scrollTop;
+    const cats = all.querySelector('.all-cats');
+    const stuck = all.scrollTop > cats.offsetTop + cats.offsetHeight - 52;
+    document.body.classList.toggle('is-stuck', stuck);
+    let now = groups[0];
+    groups.forEach(g=>{ if(document.getElementById('g-' + g.id).offsetTop - 120 <= all.scrollTop) now = g; });
+    if(all.scrollTop + all.clientHeight >= all.scrollHeight - 4) now = groups[groups.length - 1];
+    root.style.setProperty('--accent', stuck ? colors[now.color] : colors.neutral);
     document.querySelectorAll('.sec-tabs button').forEach(b=>{
-      const on = b.dataset.goto === scene.id;
-      if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-      if(on && mobile.matches) b.parentElement.scrollLeft = b.offsetLeft - 60;
+      if(b.dataset.group === now.id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     });
   }
+  all.addEventListener('scroll', spyGroups, { passive:true });
 
   // openPath('seccion') u openPath('seccion/proyecto')
   function openPath(path){
@@ -306,8 +396,9 @@ function initApp(){
     if(!scene || !scene.classList.contains('scene')) return;
     const wasRestoring = restoring;
     const detail = projectId && scene.querySelector('#' + CSS.escape(projectId) + '.project-detail');
-    if(detail) restoring = true; // un solo paso en el historial, no dos
+    if(detail){ restoring = true; openingDetail = true; } // un solo paso en el historial, no dos
     goTo(sceneId);
+    openingDetail = false;
     restoring = wasRestoring;
     if(detail) openProject(sceneId, projectId);
   }
@@ -328,6 +419,10 @@ function initApp(){
     const bottom = top.cloneNode(true);
     bottom.classList.add('is-bottom');
     detail.appendChild(bottom);
+    // En celular se vuelve a la lista completa, y el botón lo dice
+    [top, bottom].forEach(b=>{
+      b.innerHTML = '<span class="pc">' + b.textContent + '</span><span class="cel">← Todos los proyectos</span>';
+    });
   });
   document.querySelectorAll('.detail-back').forEach(btn=> btn.addEventListener('click', ()=> closeProject(btn.dataset.scene)));
 
@@ -671,6 +766,7 @@ function initApp(){
       openBtn.replaceChildren('Ver ' + picks[index].querySelector('b').textContent, small);
       openBtn.style.setProperty('--item-color', colors[picks[index].dataset.color]);
       openBtn.dataset.open = picks[index].dataset.open;
+      document.getElementById('stageCount').textContent = (index + 1) + ' de ' + layers.length + '. Desliza para ver más';
       sync();
     }
     picks.forEach((p,i)=>{
@@ -679,6 +775,7 @@ function initApp(){
       p.addEventListener('click', ()=>{ if(mobile.matches) choose(); });
       p.addEventListener('focus', ()=>{ if(p.matches(':focus-visible')) choose(); });
     });
+    document.getElementById('stageNext').addEventListener('click', ()=>{ auto = false; show(index + 1); });
     // Deslizar con el dedo: siguiente o anterior
     let x0 = null, y0 = 0;
     home.addEventListener('touchstart', e=>{ x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive:true });
