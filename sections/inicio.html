@@ -4,35 +4,39 @@
      - El nombre en letras gigantes que rotan en 3D al cargar la página
        (la animación la hace script.js, función splitLetters, sobre el
        elemento marcado con data-split).
-     - Una franja de color decorativa y la leyenda de colores de "canal"
-       (una etiqueta por sección de proyectos; cada una lleva data-section
-       para que script.js la oculte si esa sección está oculta).
-     - Dos botones que llevan a otras escenas usando data-goto (lee este
-       atributo la función goTo() en script.js).
+     - Un "escenario" de fondo que cambia con cada proyecto destacado.
+     - Una barra con los proyectos: pasar el mouse cambia el escenario y
+       el clic abre la ficha (data-open="seccion/proyecto").
      Esta escena empieza con la clase "active" porque es la que se ve
      primero al abrir el sitio.
 ========================================================================= -->
 <section class="scene active" id="inicio" data-name="00_INICIO">
-  <div class="eyebrow">Portafolio — Ingeniería Multimedia</div>
+  <h1 class="sr-only">Edward García, portafolio de multimedia</h1>
 
-  <!-- data-split: script.js reemplaza este texto por un <span> por letra -->
-  <h1 class="hero-name" data-split>Edward García</h1>
-
-  <div class="hero-spectrum" aria-hidden="true"></div>
-
-  <p class="hero-sub">Tomo una idea y la vuelvo real: la estructuro, la planeo y la construyo con código, hardware y diseño.</p>
-
-  <div class="hero-cta">
-    <!-- data-goto="experiencias-interactivas" -> al hacer clic, goTo() muestra esa escena -->
-    <button class="btn primary" data-goto="experiencias-interactivas">Ver proyectos</button>
-    <button class="btn" data-goto="sobre-mi">Sobre mí</button>
+  <!-- ESCENARIO: una capa por proyecto. Se ve solo la que tiene .is-on.
+       Para cambiar un proyecto: cambia la capa de acá y su botón de abajo
+       (mismo orden). script.js bloque 9 hace el cambio. -->
+  <div class="stage" aria-hidden="true">
+    <video class="stage-layer is-on" src="images/inicio/feelsong.mp4" poster="images/inicio/feelsong.webp" muted loop playsinline preload="none"></video>
+    <video class="stage-layer" src="images/inicio/campamento.mp4" poster="images/inicio/campamento.webp" muted loop playsinline preload="none"></video>
+    <img class="stage-layer" src="images/inicio/umng-path.webp" alt="">
+    <img class="stage-layer" src="images/inicio/robot.webp" alt="">
   </div>
 
-  <!-- Leyenda de colores, solo decorativa (aria-hidden) -->
-  <div class="hero-channels" aria-hidden="true">
-    <span class="channel-tag" data-section="experiencias-interactivas"><i style="background:var(--blue)"></i>Experiencias interactivas</span>
-    <span class="channel-tag" data-section="apps-web"><i style="background:var(--green)"></i>Apps y web</span>
-    <span class="channel-tag" data-section="hardware"><i style="background:var(--amber)"></i>Hardware</span>
-    <span class="channel-tag" data-section="visual-3d"><i style="background:var(--red)"></i>3D y visual</span>
+  <div class="hero-copy">
+    <div class="hero-name" aria-hidden="true"><span data-split>Edward</span><br><span data-split>García</span></div>
+    <p class="hero-sub">Estudio Ingeniería en Multimedia. Tomo una idea y la vuelvo real: la estructuro, la planeo y la construyo con código, hardware y diseño.</p>
+    <div class="hero-cta">
+      <button class="btn primary" data-open="experiencias-interactivas/ei-feelsong" id="stageOpen">Ver FeelSong</button>
+      <button class="btn" data-goto="contacto">Contacto</button>
+    </div>
+  </div>
+
+  <div class="stage-bar">
+    <button class="stage-pick is-on" data-color="blue" data-open="experiencias-interactivas/ei-feelsong"><b>FeelSong</b><span>IA que convierte música en luz</span></button>
+    <button class="stage-pick" data-color="blue" data-open="experiencias-interactivas/ei-campamento"><b>De Campamento</b><span>Exposición virtual en Unity</span></button>
+    <button class="stage-pick" data-color="green" data-open="apps-web/aw-umng-path"><b>UMNG Path</b><span>App para ubicarse en el campus</span></button>
+    <button class="stage-pick" data-color="red" data-open="visual-3d/pv-robot"><b>Robot Posando</b><span>Modelado 3D en Maya</span></button>
+    <button class="stage-pause" id="stagePause" type="button" aria-label="Pausar el fondo"></button>
   </div>
 </section>

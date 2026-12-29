@@ -1,6 +1,6 @@
 /* =========================================================================
    ARCHIVO: script.js
-   Organizado en 8 bloques:
+   Organizado en 9 bloques:
    0. Carga de secciones (fetch de /sections/*.html) + configuración de
       qué secciones y proyectos se muestran
    0b. Aplicar visibilidad y etiquetas de estado (dentro de initApp)
@@ -12,6 +12,7 @@
    6. Banner interactivo de título (el mouse revela color dentro del texto)
    7. Galería de clips de video + visor ampliado
    8. Video principal de ficha (portada, botón de play, duración)
+   9. Escenario de Inicio (fondo que cambia con cada proyecto)
 
    Los bloques 1-6 dependen de que las escenas ya estén en el DOM, así que
    viven dentro de la función initApp(), que se ejecuta recién después de
@@ -72,7 +73,7 @@ async function loadSections(){
       '<section class="scene active" style="display:flex;align-items:center;justify-content:center;padding:64px;">' +
       '<p style="max-width:50ch;">No se pudieron cargar las secciones (' + err.message + '). ' +
       'Este sitio necesita abrirse desde un servidor local o un hosting real — no funciona abriendo el archivo con doble clic. ' +
-      'Mirá el comentario al principio de index.html para más detalle.</p>' +
+      'Mira el comentario al principio de index.html para más detalle.</p>' +
       '</section>';
     console.error(err);
   }
@@ -209,9 +210,21 @@ function initApp(){
     document.querySelectorAll('.project-detail').forEach(d=> d.hidden = true);
   }
 
+  // Guarda la vista en la URL (#seccion o #seccion/proyecto). Así funciona
+  // el botón "atrás" y se puede compartir el link directo de un proyecto.
+  let restoring = false; // true mientras se responde al botón atrás/adelante
+  function setHash(path){
+    if(restoring || location.hash === '#' + path) return;
+    history.pushState(null, '', '#' + path);
+  }
+
   function goTo(target){
     const current = document.querySelector('.scene.active');
-    if(current && current.id === target) return;
+    if(current && current.id === target){
+      // Ya estamos en la sección: si hay una ficha abierta, vuelve a la lista
+      if(current.querySelector('.project-detail:not([hidden])')) closeProject(target);
+      return;
+    }
 
     const targetItem = document.querySelector('.nav-item[data-target="'+target+'"]');
     const colorKey = targetItem ? targetItem.dataset.color : 'neutral';
@@ -230,7 +243,8 @@ function initApp(){
     hydrateScene(activeScene);
     if(activeScene){ breadcrumb.textContent = activeScene.dataset.name; activeScene.scrollTop = 0; }
 
-    if(history.replaceState) history.replaceState(null, '', '#'+target);
+    setHash(target);
+    document.dispatchEvent(new CustomEvent('scenechange', { detail: target }));
   }
 
   /* ---------- 3. LISTA → DETALLE ----------
@@ -246,6 +260,7 @@ function initApp(){
     hydrate(detail);
     const titleEl = detail ? detail.querySelector('h3') : null;
     if(titleEl) breadcrumb.textContent = scene.dataset.name + ' / ' + titleEl.textContent.toUpperCase();
+    setHash(sceneId + '/' + projectId);
   }
 
   function closeProject(sceneId){
@@ -256,7 +271,26 @@ function initApp(){
     scene.querySelectorAll('.project-detail').forEach(d=> d.hidden = true);
     scene.scrollTop = 0;
     breadcrumb.textContent = scene.dataset.name;
+    setHash(sceneId);
   }
+
+  // openPath('seccion') u openPath('seccion/proyecto')
+  function openPath(path){
+    const [sceneId, projectId] = path.split('/');
+    const scene = document.getElementById(sceneId);
+    if(!scene || !scene.classList.contains('scene')) return;
+    const wasRestoring = restoring;
+    const detail = projectId && scene.querySelector('#' + CSS.escape(projectId) + '.project-detail');
+    if(detail) restoring = true; // un solo paso en el historial, no dos
+    goTo(sceneId);
+    restoring = wasRestoring;
+    if(detail) openProject(sceneId, projectId);
+  }
+  window.addEventListener('popstate', ()=>{
+    restoring = true;
+    openPath(location.hash.slice(1) || 'inicio');
+    restoring = false;
+  });
 
   navItems.forEach(item=> item.addEventListener('click', ()=> goTo(item.dataset.target)));
   document.querySelectorAll('[data-goto]').forEach(btn=> btn.addEventListener('click', ()=> goTo(btn.dataset.goto)));
@@ -273,8 +307,8 @@ function initApp(){
   document.querySelectorAll('.detail-back').forEach(btn=> btn.addEventListener('click', ()=> closeProject(btn.dataset.scene)));
 
   // Si la URL trae un #hash al cargar, abre esa escena directamente
-  const hash = location.hash.replace('#','');
-  if(hash && document.getElementById(hash)) goTo(hash);
+  document.querySelectorAll('[data-open]').forEach(btn=> btn.addEventListener('click', ()=> openPath(btn.dataset.open)));
+  if(location.hash){ restoring = true; openPath(location.hash.slice(1)); restoring = false; }
   hydrateScene(document.querySelector('.scene.active'));
 
   /* ---------- 4. TEXTO QUE ROTA EN 3D (letra por letra) ----------
@@ -284,7 +318,6 @@ function initApp(){
      El texto original queda accesible vía aria-label. */
   function splitLetters(el){
     const text = el.textContent;
-    el.setAttribute('aria-label', text);
     el.innerHTML = '';
     let i = 0;
     [...text].forEach(ch=>{
@@ -560,4 +593,58 @@ function initApp(){
     // Por si se inicia de otra forma (teclado, pantalla completa, etc.)
     video.addEventListener('play', ()=>{ if(!started){ started = true; box.classList.add('is-playing'); video.controls = true; } });
   });
+
+  /* ---------- 9. ESCENARIO DE INICIO ----------
+     El fondo de Inicio cambia con cada proyecto destacado. Avanza solo cada
+     7 segundos hasta que la persona elige uno (mouse, teclado o toque).
+     El botón de pausa detiene el avance y los videos. Con "reducir
+     movimiento" activado no avanza ni reproduce nada. */
+  const stage = document.querySelector('.stage');
+  if(stage){
+    const layers = [...stage.querySelectorAll('.stage-layer')];
+    const picks = [...document.querySelectorAll('.stage-pick')];
+    const pauseBtn = document.getElementById('stagePause');
+    const openBtn = document.getElementById('stageOpen');
+    const bar = document.querySelector('.stage-bar');
+    const home = document.getElementById('inicio');
+    let index = 0, timer = null, auto = !reduceMotion, paused = reduceMotion;
+
+    picks.forEach(p=> p.style.setProperty('--item-color', colors[p.dataset.color]));
+
+    function sync(){
+      const live = home.classList.contains('active') && !document.hidden;
+      layers.forEach((l,i)=>{
+        if(l.tagName !== 'VIDEO') return;
+        if(i === index && live && !paused){
+          if(l.dataset.src){ l.src = l.dataset.src; l.removeAttribute('data-src'); }
+          l.play().catch(()=>{});
+        } else l.pause();
+      });
+      clearTimeout(timer);
+      const running = auto && live && !paused;
+      bar.classList.toggle('is-auto', running);
+      if(running) timer = setTimeout(()=> show(index + 1), 7000);
+    }
+    function show(i){
+      index = i % layers.length;
+      layers.forEach((l,n)=> l.classList.toggle('is-on', n === index));
+      picks.forEach((p,n)=> p.classList.toggle('is-on', n === index));
+      openBtn.textContent = 'Ver ' + picks[index].querySelector('b').textContent;
+      openBtn.dataset.open = picks[index].dataset.open;
+      sync();
+    }
+    picks.forEach((p,i)=>{
+      const choose = ()=>{ auto = false; if(i !== index) show(i); else sync(); };
+      if(canHover) p.addEventListener('pointerenter', choose);
+      p.addEventListener('focus', ()=>{ if(p.matches(':focus-visible')) choose(); });
+    });
+    function paintPause(){
+      pauseBtn.classList.toggle('is-paused', paused);
+      pauseBtn.setAttribute('aria-label', paused ? 'Reproducir el fondo' : 'Pausar el fondo');
+    }
+    pauseBtn.addEventListener('click', ()=>{ paused = !paused; paintPause(); sync(); });
+    document.addEventListener('scenechange', sync);
+    document.addEventListener('visibilitychange', sync);
+    paintPause(); show(0);
+  }
 }
