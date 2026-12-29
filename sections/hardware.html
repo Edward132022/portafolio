@@ -1,14 +1,12 @@
 <!-- =========================================================================
      SECCIÓN: HARDWARE (04) — color de canal: --amber.
-     OCULTA por ahora: para mostrarla, poné visible:true en su entrada de
-     SECTION_FILES (script.js).
      Patrón lista → detalle. La estructura de cada ficha está explicada en
      sections/experiencias-interactivas.html.
 ========================================================================= -->
 <section class="scene" id="hardware" data-name="04_HARDWARE">
   <div class="scene-head">
     <h2 class="sr-only">Hardware</h2>
-    <div class="section-banner" data-img="images/hardware.webp">
+    <div class="section-banner" data-img="images/handwave/handwave-puesto.webp">
       <span class="banner-outline" aria-hidden="true">Hardware</span>
       <span class="banner-fill" aria-hidden="true">Hardware</span>
       <span class="banner-image" aria-hidden="true">Hardware</span>
@@ -19,47 +17,115 @@
   <!-- ---- VISTA 1: lista de proyectos ---- -->
   <div class="project-index">
     <div class="work-list">
-      <button class="work-item" data-scene="hardware" data-target="hw-guante">
-        <span class="wi-tag">ESP32 / MIDI</span><span class="wi-title">Guante musical</span><span class="wi-arrow">Ver →</span>
+      <button class="work-item" data-scene="hardware" data-target="hw-handwave">
+        <img class="wi-cover" src="images/portadas/handwave.webp" alt="" width="640" height="360">
+        <span class="wi-text"><span class="wi-tag">ESP32 / App web</span><span class="wi-title">HandWave</span><span class="wi-desc">Un guante que es un instrumento: junta los dedos y suena una nota en tu celular.</span></span><span class="wi-arrow">Ver →</span>
       </button>
     </div>
   </div>
 
   <!-- ---- VISTA 2: fichas de proyecto ---- -->
 
-  <!-- Guante musical -->
-  <div class="project-detail" id="hw-guante" hidden>
+  <!-- HandWave -->
+  <div class="project-detail" id="hw-handwave" hidden>
     <button class="detail-back" data-scene="hardware">← Volver a Hardware</button>
-    <div class="detail-head"><h3>Guante musical</h3><span class="project-tag">2026</span></div>
+    <div class="detail-head"><h3>HandWave</h3><span class="project-tag">2026</span></div>
     <div class="chips">
+      <span class="chip">JavaScript</span>
+      <span class="chip">Web Bluetooth</span>
+      <span class="chip">Web Audio</span>
+      <span class="chip">BLE-MIDI</span>
       <span class="chip">ESP32</span>
-      <span class="chip">Bluetooth MIDI</span>
-      <span class="chip">Sensor de fuerza</span>
-      <span class="chip">[Otros sensores / lenguaje]</span>
+      <span class="chip">MPU6050</span>
     </div>
-    <p class="detail-idea">Guante con ESP32 que toca notas por Bluetooth MIDI usando los gestos de la mano.</p>
+    <p class="detail-idea">Guante musical inalámbrico: al juntar el pulgar con otro dedo suena una nota, y los movimientos de la mano la transforman.</p>
+
+    <div class="detail-links">
+      <a class="btn primary" href="https://edward132022.github.io/handwave/" target="_blank" rel="noopener">Tocar sin el guante</a>
+      <a class="btn" href="https://github.com/Edward132022/handwave" target="_blank" rel="noopener">Ver código</a>
+    </div>
 
     <div class="detail-block">
       <div class="eyebrow">Mi rol</div>
-      <p>[Tu rol en el proyecto]. Proyecto en equipo para la materia Física del Computador. Equipo: [nombres del equipo].</p>
+      <p>Aplicación web y sistema de audio: la conexión Bluetooth con el guante, la síntesis del sonido y la interfaz. Diseño, integración y pruebas con todo el equipo: José Daniel Téllez (hardware y calibración) y Santiago Bolaños (programación del ESP32 y simulación).</p>
     </div>
 
-    <div class="embed-slot">[Video o GIF del guante musical]<span>Pegá acá un iframe, &lt;video&gt; o &lt;img&gt; (GIF)</span></div>
+    <!-- Video principal (componente reutilizable: ver plantilla en experiencias-interactivas.html) -->
+    <div class="embed-slot main-video">
+      <video src="images/handwave/demo_handwave.mp4" data-duration="0:58"
+             poster="images/handwave/handwave-poster.webp"
+             playsinline preload="none" aria-label="Video de HandWave"></video>
+      <button class="mv-overlay" type="button" aria-label="Reproducir video de HandWave">
+        <i class="mv-icon" aria-hidden="true"></i>
+        <b class="btn mv-label">▶ Reproducir<em class="mv-time"></em></b>
+      </button>
+      <i class="mv-corner tl" aria-hidden="true"></i><i class="mv-corner tr" aria-hidden="true"></i>
+      <i class="mv-corner bl" aria-hidden="true"></i><i class="mv-corner br" aria-hidden="true"></i>
+    </div>
 
     <div class="detail-block">
-      <div class="eyebrow">Cómo funciona</div>
+      <div class="eyebrow">Cómo se toca</div>
       <ol class="how-list">
-        <li>Los gestos de la mano cambian las notas y las alteraciones [qué sensores los detectan].</li>
-        <li>Un sensor de fuerza controla la intensidad de cada nota.</li>
-        <li>Al sacudir la mano se activa el vibrato.</li>
-        <li>El ESP32 envía las notas por Bluetooth MIDI a [dispositivo o software que las reproduce].</li>
+        <li>Cada dedo toca dos notas: una con la mano hacia arriba y otra con la mano hacia abajo. Un solo guante cubre una octava completa.</li>
+        <li>Inclinar la mano sube la nota a sostenido o la baja a bemol, y sacudirla produce vibrato.</li>
+        <li>Un sensor de fuerza en el pulgar mide la presión: apretar más hace que suene más fuerte.</li>
+        <li>El ESP32 lee los sensores 100 veces por segundo y envía las notas por Bluetooth.</li>
+        <li>La app genera el sonido con cuatro timbres y cinco octavas, y muestra la nota en una mano, un teclado y un pentagrama.</li>
       </ol>
     </div>
 
-    <div class="process-row">
-      <div class="process-slot">[Imagen de proceso 01]</div>
-      <div class="process-slot">[Imagen de proceso 02]</div>
-      <div class="process-slot">[Imagen de proceso 03]</div>
+    <!-- Captura de la app -->
+    <div class="embed-slot" style="margin-top:30px;"><img src="images/handwave/handwave-app.webp" alt="App de HandWave mostrando la nota LA sostenido, la intensidad y el vibrato" loading="lazy"></div>
+
+    <div class="clip-gallery is-portrait">
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 1 de HandWave">
+          <span class="clip-ph">[handwave-palma.webp]</span>
+          <img src="images/handwave/handwave-palma.webp" alt="Palma del guante con cinta de cobre en las yemas de los dedos" loading="lazy">
+        </button>
+      </figure>
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 2 de HandWave">
+          <span class="clip-ph">[handwave-dorso.webp]</span>
+          <img src="images/handwave/handwave-dorso.webp" alt="Dorso del guante con el sensor de movimiento y el ESP32 en el antebrazo" loading="lazy">
+        </button>
+      </figure>
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 3 de HandWave">
+          <span class="clip-ph">[handwave-celular.webp]</span>
+          <img src="images/handwave/handwave-celular.webp" alt="App de HandWave en el celular" loading="lazy">
+        </button>
+      </figure>
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 4 de HandWave">
+          <span class="clip-ph">[handwave-protoboard.webp]</span>
+          <img src="images/handwave/handwave-protoboard.webp" alt="ESP32, regulador y sensor de movimiento en protoboard" loading="lazy">
+        </button>
+      </figure>
+    </div>
+
+    <div class="detail-block">
+      <div class="eyebrow">Proceso</div>
+      <ol class="how-list">
+        <li>La idea empezó con dos guantes y un computador. Por presupuesto y por las pruebas quedó en un solo guante que suena en el celular.</li>
+        <li>Simulamos el circuito en Tinkercad, donde aparecieron dos errores de conexión antes de tocar un componente real.</li>
+        <li>La interfaz de la app pasó por tres versiones y se probó con un guante simulado mientras se armaba el real.</li>
+      </ol>
+    </div>
+
+    <div class="clip-gallery">
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 5 de HandWave">
+          <span class="clip-ph">[handwave-puesto.webp]</span>
+          <img src="images/handwave/handwave-puesto.webp" alt="Guante HandWave puesto, vista lateral" loading="lazy">
+        </button>
+      </figure>
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 6 de HandWave">
+          <span class="clip-ph">[handwave-tinkercad.webp]</span>
+          <img src="images/handwave/handwave-tinkercad.webp" alt="Simulación del circuito en Tinkercad" loading="lazy">
+        </button>
+      </figure>
     </div>
   </div>
 </section>

@@ -33,7 +33,7 @@ const SECTION_FILES = [
   { id: 'sobre-mi',                  file: 'sections/sobre-mi.html',                  visible: true  },
   { id: 'experiencias-interactivas', file: 'sections/experiencias-interactivas.html', visible: true  },
   { id: 'apps-web',                  file: 'sections/apps-web.html',                  visible: true  },
-  { id: 'hardware',                  file: 'sections/hardware.html',                  visible: false },
+  { id: 'hardware',                  file: 'sections/hardware.html',                  visible: true  },
   { id: 'visual-3d',                 file: 'sections/visual-3d.html',                 visible: true  },
   { id: 'contacto',                  file: 'sections/contacto.html',                  visible: true  },
 ];
@@ -61,13 +61,14 @@ const PROJECTS = {
 async function loadSections(){
   const container = document.getElementById('scenesContainer');
   try{
-    for(const section of SECTION_FILES){
-      if(!section.visible) continue; // secciones ocultas: ni se cargan
+    // Secciones ocultas: ni se cargan. Las demás se piden todas al tiempo
+    // (más rápido) y se insertan en el orden de la lista.
+    const pages = await Promise.all(SECTION_FILES.filter(s=> s.visible).map(async section=>{
       const response = await fetch(section.file);
       if(!response.ok) throw new Error('No se pudo cargar ' + section.file);
-      const html = deferMedia(await response.text());
-      container.insertAdjacentHTML('beforeend', html);
-    }
+      return deferMedia(await response.text());
+    }));
+    container.insertAdjacentHTML('beforeend', pages.join('\n'));
   } catch(err){
     container.innerHTML =
       '<section class="scene active" style="display:flex;align-items:center;justify-content:center;padding:64px;">' +
@@ -91,6 +92,11 @@ function deferMedia(html){
 /* Arranca todo: primero carga las secciones, y cuando termina, inicializa
    el resto de la interacción (que necesita que esas secciones ya existan
    en el DOM). */
+// Quita del menú las secciones ocultas antes de cargar, para que no
+// aparezcan un instante.
+SECTION_FILES.filter(s=> !s.visible).forEach(s=>{
+  document.querySelectorAll('.nav-item[data-target="'+s.id+'"]').forEach(el=> el.remove());
+});
 loadSections().then(initApp);
 
 
