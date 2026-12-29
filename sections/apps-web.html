@@ -18,6 +18,10 @@
   <!-- ---- VISTA 1: lista de proyectos ---- -->
   <div class="project-index">
     <div class="work-list">
+      <button class="work-item" data-scene="apps-web" data-target="aw-finca">
+        <img class="wi-cover" src="images/portadas/finca.webp" alt="" width="640" height="360">
+        <span class="wi-text"><span class="wi-tag">App web instalable</span><span class="wi-title">Cuentas de la finca</span><span class="wi-desc">Ventas, gastos y deudas de una finca familiar, para quienes casi no usan tecnología.</span></span><span class="wi-arrow">Ver →</span>
+      </button>
       <button class="work-item" data-scene="apps-web" data-target="aw-umng-path">
         <img class="wi-cover" src="images/portadas/umng-path.webp" alt="" width="640" height="360">
         <span class="wi-text"><span class="wi-tag">App Android / Web</span><span class="wi-title">UMNG Path</span><span class="wi-desc">Encuentra la ruta más corta en el campus y entérate de los eventos del día.</span></span><span class="wi-arrow">Ver →</span>
@@ -26,6 +30,90 @@
   </div>
 
   <!-- ---- VISTA 2: fichas de proyecto ---- -->
+
+  <!-- Cuentas de la finca. No se enlaza la app ni el repositorio: tienen las
+       cuentas reales de la familia. Las capturas usan datos inventados. -->
+  <div class="project-detail" id="aw-finca" hidden>
+    <button class="detail-back" data-scene="apps-web">← Volver a Apps y web</button>
+    <div class="detail-head"><h3>Cuentas de la finca</h3><span class="project-tag">2026</span></div>
+    <div class="chips">
+      <span class="chip">JavaScript</span>
+      <span class="chip">HTML / CSS</span>
+      <span class="chip">Google Apps Script</span>
+      <span class="chip">Google Sheets</span>
+      <span class="chip">App instalable (PWA)</span>
+    </div>
+    <p class="detail-idea">Una finca en los Llanos, dos negocios con cuentas distintas y días sin luz ni internet. Esta app reemplaza el cuaderno sin volverse más complicada que él.</p>
+
+    <div class="detail-block">
+      <div class="eyebrow">Mi rol</div>
+      <p>Concepto, experiencia de usuario y desarrollo asistido por IA. La clienta fue mi mamá: con ella levanté las necesidades y ajusté la app versión por versión.</p>
+      <div class="about-note">Guarda las cuentas reales de mi familia, por eso el acceso es privado. Las capturas y el video usan datos inventados.</div>
+    </div>
+
+    <!-- Video principal -->
+    <div class="embed-slot main-video">
+      <video src="images/finca/demo_finca.mp4" data-duration="0:48"
+             poster="images/finca/finca-poster.webp"
+             playsinline preload="none" aria-label="Video de Cuentas de la finca"></video>
+      <button class="mv-overlay" type="button" aria-label="Reproducir video de Cuentas de la finca">
+        <i class="mv-icon" aria-hidden="true"></i>
+        <b class="btn mv-label">▶ Reproducir<em class="mv-time"></em></b>
+      </button>
+      <i class="mv-corner tl" aria-hidden="true"></i><i class="mv-corner tr" aria-hidden="true"></i>
+      <i class="mv-corner bl" aria-hidden="true"></i><i class="mv-corner br" aria-hidden="true"></i>
+    </div>
+
+    <div class="detail-block">
+      <div class="eyebrow">Cómo funciona</div>
+      <ol class="how-list">
+        <li>El maracuyá es un negocio individual y los peces son en sociedad, así que son dos cuentas que nunca se mezclan. El color y los dibujos dicen en cuál estás.</li>
+        <li>Una venta se anota tocando botones. Solo se escriben la cantidad y el valor, y los puntos de los miles salen solos.</li>
+        <li>Sin internet se anota igual: queda guardado en el celular y se sube solo cuando vuelve la señal.</li>
+        <li>Todo llega a una hoja de Google Sheets, que funciona como base de datos y también se puede corregir desde allá.</li>
+        <li>Muestra quién debe, guarda cada abono con su fecha y deja listo el recordatorio para enviarlo por WhatsApp.</li>
+      </ol>
+    </div>
+
+    <!-- Tres pantallas -->
+    <div class="embed-slot" style="margin-top:30px;"><img src="images/finca/finca-portada.webp" alt="Tres pantallas de la app: precios, cuentas del maracuyá y cuentas de los peces" loading="lazy"></div>
+
+    <div class="clip-gallery is-portrait">
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 1 de Cuentas de la finca">
+          <span class="clip-ph">[finca-entrada.webp]</span>
+          <img src="images/finca/finca-entrada.webp" alt="Entrada: escoger entre Maracuyá y Finca y peces" loading="lazy">
+        </button>
+      </figure>
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 2 de Cuentas de la finca">
+          <span class="clip-ph">[finca-venta.webp]</span>
+          <img src="images/finca/finca-venta.webp" alt="Formulario para anotar una venta de maracuyá" loading="lazy">
+        </button>
+      </figure>
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 3 de Cuentas de la finca">
+          <span class="clip-ph">[finca-peces.webp]</span>
+          <img src="images/finca/finca-peces.webp" alt="Selección del pescado vendido con dibujos" loading="lazy">
+        </button>
+      </figure>
+      <figure class="clip">
+        <button class="process-slot clip-slot" type="button" aria-label="Ampliar imagen 4 de Cuentas de la finca">
+          <span class="clip-ph">[finca-precios.webp]</span>
+          <img src="images/finca/finca-precios.webp" alt="Gráfica de cómo cambia el precio de la bolsa de maracuyá" loading="lazy">
+        </button>
+      </figure>
+    </div>
+
+    <div class="detail-block">
+      <div class="eyebrow">Decisiones de diseño</div>
+      <ol class="how-list">
+        <li>Los tres pescados tienen su propio dibujo, para escogerlos sin tener que leer.</li>
+        <li>El valor total manda y el precio por kilo es opcional, porque muchas ventas se cierran por acuerdo.</li>
+        <li>La gráfica de precios muestra si subió o bajó, para saber cómo va la temporada.</li>
+      </ol>
+    </div>
+  </div>
 
   <!-- UMNG Path (etiqueta "En desarrollo": ver PROJECTS en script.js) -->
   <div class="project-detail" id="aw-umng-path" hidden>

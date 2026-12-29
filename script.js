@@ -600,6 +600,13 @@ function initApp(){
     video.addEventListener('play', ()=>{ if(!started){ started = true; box.classList.add('is-playing'); video.controls = true; } });
   });
 
+  /* El texto de arriba (breadcrumb y figura) se oculta al bajar, para que
+     no se monte sobre el contenido. */
+  scenes.forEach(s=> s.addEventListener('scroll', ()=>{
+    if(s.classList.contains('active')) document.body.classList.toggle('is-scrolled', s.scrollTop > 24);
+  }, { passive:true }));
+  document.addEventListener('scenechange', ()=> document.body.classList.remove('is-scrolled'));
+
   /* ---------- 9. ESCENARIO DE INICIO ----------
      El fondo de Inicio cambia con cada proyecto destacado. Avanza solo cada
      7 segundos hasta que la persona elige uno (mouse, teclado o toque).
