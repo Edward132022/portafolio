@@ -18,6 +18,7 @@
 
 /* ---------- 1. TOKENS ---------- */
 :root{
+  color-scheme:dark; /* barra de desplazamiento oscura */
   --bg:#0a0a10;
   --panel:#121220;
   --panel-2:#181828;
@@ -49,6 +50,7 @@ body{ background:var(--bg); color:var(--text); font-family:var(--body); overflow
 a{color:inherit; text-decoration:none;}
 button{font-family:inherit; cursor:pointer; background:none; border:none; color:inherit;}
 :focus-visible{ outline:2px solid var(--accent); outline-offset:4px; }
+h3[tabindex="-1"]:focus{ outline:none; } /* recibe el foco al abrir la ficha; no es un control */
 
 /* ---------- 2. FONDO / HUD ---------- */
 .grid-bg{
@@ -76,7 +78,7 @@ button{font-family:inherit; cursor:pointer; background:none; border:none; color:
 .hud-corner.bl{ bottom:18px; left:18px; border-bottom:2px solid; border-left:2px solid; }
 .hud-corner.br{ bottom:18px; right:18px; border-bottom:2px solid; border-right:2px solid; }
 
-.hud-breadcrumb{ position:fixed; top:26px; left:160px; z-index:40; font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--muted); line-height:1.6; pointer-events:none; }
+.hud-breadcrumb{ position:fixed; top:26px; left:160px; z-index:40; font-family:var(--mono); font-size:12px; letter-spacing:.02em; color:var(--muted); line-height:1.6; pointer-events:none; }
 .hud-breadcrumb b{ color:var(--accent); font-weight:500; transition:color .5s ease; }
 
 .hud-gizmo{ position:fixed; top:22px; right:56px; z-index:40; width:60px; height:60px; pointer-events:none; }
@@ -94,7 +96,7 @@ button{font-family:inherit; cursor:pointer; background:none; border:none; color:
 .nav{ position:fixed; top:0; left:0; height:100vh; width:96px; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border-right:1px solid var(--line); background:linear-gradient(180deg, rgba(10,10,16,.4), rgba(10,10,16,.78)); backdrop-filter: blur(6px); }
 .nav-item{ position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; width:100%; padding:12px 4px; color:var(--muted); }
 .nav-item svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.6; transition: stroke .3s ease, transform .3s ease; }
-.nav-item .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:0; text-transform:uppercase; opacity:.85; }
+.nav-item .lbl{ font-family:var(--mono); font-size:12px; letter-spacing:-.02em; text-transform:uppercase; opacity:.85; }
 .nav-item .dot{ position:absolute; left:10px; top:14px; width:5px; height:5px; border-radius:50%; background:var(--item-color, var(--neutral)); opacity:0; transition:opacity .3s ease; }
 .nav-item:hover{ color:var(--text); }
 .nav-item:hover svg{ transform: translateY(-2px); }
@@ -249,7 +251,7 @@ p{ line-height:1.65; color:var(--muted); font-size:15.5px; max-width:62ch; }
 }
 
 .project-detail{ max-width:960px; }
-.detail-back{ font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--muted); display:inline-flex; align-items:center; gap:8px; margin-bottom:32px; }
+.detail-back{ font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--muted); display:inline-flex; align-items:center; gap:8px; min-height:44px; margin:-14px 0 18px; }
 .detail-back:hover{ color:var(--accent); }
 /* Copia del botón al final de la ficha (la agrega script.js) */
 .detail-back.is-bottom{ display:flex; width:100%; margin:48px 0 0; padding-top:20px; border-top:1px solid var(--line); }
@@ -302,9 +304,11 @@ p{ line-height:1.65; color:var(--muted); font-size:15.5px; max-width:62ch; }
 
 /* ---------- 10. CONTACTO ---------- */
 .contact-links{ display:flex; flex-direction:column; gap:2px; margin-top:30px; max-width:520px; }
-.contact-row{ display:flex; justify-content:space-between; align-items:center; padding:18px 4px; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:14px; }
-.contact-row span:first-child{ color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
-.contact-row a:hover{ color:var(--accent); }
+.contact-row{ position:relative; display:flex; justify-content:space-between; align-items:center; padding:18px 4px; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:14px; }
+.contact-row span:first-child{ color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+.contact-row a::after{ content:''; position:absolute; inset:0; } /* toda la fila es clicable */
+.contact-row:hover{ background:rgba(255,255,255,.03); }
+.contact-row:hover a{ color:var(--accent); }
 
 /* ---------- 11. FICHAS DE PROYECTO ----------
    Solo espaciado/estructura para la plantilla de ficha (ver
@@ -481,7 +485,7 @@ p{ line-height:1.65; color:var(--muted); font-size:15.5px; max-width:62ch; }
 .work-item .wi-tag{ display:block; width:auto; font-size:12px; letter-spacing:.02em; text-transform:none; }
 .work-item .wi-title{ display:block; margin:6px 0 8px; font-size:clamp(1.6rem,3vw,2.5rem); line-height:1.1; }
 .wi-desc{ display:block; color:var(--muted); font-size:15.5px; line-height:1.5; max-width:46ch; }
-.work-item .chip{ font-size:11.5px; }
+.work-item .chip{ font-size:12px; }
 .eyebrow, .chip, .project-tag, .detail-back, .about-meta, .about-note, .clip-caption{ font-size:12px; }
 @media (max-width:640px){
   .work-item{ gap:14px; padding:22px 0; }

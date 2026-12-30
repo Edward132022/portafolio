@@ -315,7 +315,11 @@ function initApp(){
 
     resetAllProjectViews();
     scenes.forEach(s=> s.classList.toggle('active', s.id === target));
-    navItems.forEach(n=> n.classList.toggle('active', n.dataset.target === target));
+    navItems.forEach(n=>{
+      const on = n.dataset.target === target;
+      n.classList.toggle('active', on);
+      if(on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+    });
 
     const activeScene = document.getElementById(target);
     hydrateScene(activeScene);
@@ -326,13 +330,40 @@ function initApp(){
     }
 
     setHash(target);
+    setTitle(target === 'inicio' || !activeScene ? '' : activeScene.querySelector('h2').textContent);
     syncMobile();
+    if(fromDetail && !openingDetail) returnFocus(activeScene);
     document.dispatchEvent(new CustomEvent('scenechange', { detail: target }));
   }
 
   /* ---------- 3. LISTA → DETALLE ----------
      openProject: oculta la lista de la escena y muestra el panel de
      detalle correspondiente. closeProject: hace lo inverso ("Volver"). */
+  // Los proyectos y el menú son enlaces de verdad: Ctrl/Cmd + clic, clic
+  // derecho y copiar enlace funcionan. El clic normal lo maneja la página.
+  function onLink(el, action){
+    el.addEventListener('click', e=>{
+      if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      action();
+    });
+  }
+
+  // Nombre de la pestaña: "FeelSong — Edward García"
+  const baseTitle = document.title;
+  function setTitle(name){
+    document.title = name ? name.trim() + ' — Edward García' : baseTitle;
+  }
+
+  // Teclado y lectores de pantalla: al abrir una ficha el foco pasa a su
+  // título, y al volver regresa al proyecto que se había abierto.
+  let ready = false;       // evita mover el foco al cargar la página
+  let lastProject = '';
+  function returnFocus(scene){
+    const row = lastProject && scene && scene.querySelector('.project-index .work-item[href="#' + lastProject + '"], .all-group .work-item[href="#' + lastProject + '"]');
+    if(row) row.focus({ preventScroll:true });
+  }
+
   function openProject(sceneId, projectId){
     const scene = document.getElementById(sceneId);
     if(!scene) return;
@@ -345,6 +376,12 @@ function initApp(){
     if(titleEl) breadcrumb.textContent = scene.dataset.name + ' / ' + titleEl.textContent.toUpperCase();
     setHash(sceneId + '/' + projectId);
     syncMobile();
+    lastProject = sceneId + '/' + projectId;
+    if(titleEl){
+      setTitle(titleEl.textContent);
+      titleEl.tabIndex = -1;
+      if(ready) titleEl.focus({ preventScroll:true });
+    }
   }
 
   function closeProject(sceneId){
@@ -357,7 +394,9 @@ function initApp(){
     scene.scrollTop = 0;
     breadcrumb.textContent = scene.dataset.name;
     setHash(sceneId);
+    setTitle(scene.querySelector('h2').textContent);
     syncMobile();
+    returnFocus(scene);
   }
 
   // Celular: marca la pestaña activa y avisa al CSS si se está en una
@@ -408,9 +447,9 @@ function initApp(){
     restoring = false;
   });
 
-  navItems.forEach(item=> item.addEventListener('click', ()=> goTo(item.dataset.target)));
-  document.querySelectorAll('[data-goto]').forEach(btn=> btn.addEventListener('click', ()=> goTo(btn.dataset.goto)));
-  document.querySelectorAll('.work-item').forEach(item=> item.addEventListener('click', ()=> openProject(item.dataset.scene, item.dataset.target)));
+  navItems.forEach(item=> onLink(item, ()=> goTo(item.dataset.target)));
+  document.querySelectorAll('[data-goto]').forEach(btn=> onLink(btn, ()=> goTo(btn.dataset.goto)));
+  document.querySelectorAll('.work-item[data-target]').forEach(item=> onLink(item, ()=> openProject(item.dataset.scene, item.dataset.target)));
   // Copia del botón "← Volver" al final de cada ficha, para no tener que
   // subir de nuevo hasta arriba al terminar de leer.
   document.querySelectorAll('.project-detail').forEach(detail=>{
@@ -424,16 +463,17 @@ function initApp(){
       b.innerHTML = '<span class="pc">' + b.textContent + '</span><span class="cel">← Todos los proyectos</span>';
     });
   });
-  document.querySelectorAll('.detail-back').forEach(btn=> btn.addEventListener('click', ()=> closeProject(btn.dataset.scene)));
+  document.querySelectorAll('.detail-back').forEach(btn=> onLink(btn, ()=> closeProject(btn.dataset.scene)));
 
   // Si la URL trae un #hash al cargar, abre esa escena directamente
-  document.querySelectorAll('[data-open]').forEach(btn=> btn.addEventListener('click', ()=>{
+  document.querySelectorAll('[data-open]').forEach(btn=> onLink(btn, ()=>{
     // En celular la barra de Inicio funciona como las historias: el toque
     // cambia de proyecto y el botón grande es el que lo abre.
     if(mobile.matches && btn.classList.contains('stage-pick')) return;
     openPath(btn.dataset.open);
   }));
   if(location.hash){ restoring = true; openPath(location.hash.slice(1)); restoring = false; }
+  ready = true;
   hydrateScene(document.querySelector('.scene.active'));
 
   /* ---------- 4. TEXTO QUE ROTA EN 3D (letra por letra) ----------
@@ -766,6 +806,7 @@ function initApp(){
       openBtn.replaceChildren('Ver ' + picks[index].querySelector('b').textContent, small);
       openBtn.style.setProperty('--item-color', colors[picks[index].dataset.color]);
       openBtn.dataset.open = picks[index].dataset.open;
+      openBtn.href = '#' + picks[index].dataset.open;
       document.getElementById('stageCount').textContent = (index + 1) + ' de ' + layers.length + '. Desliza para ver más';
       sync();
     }

@@ -18,14 +18,14 @@
   <!-- ---- VISTA 1: lista de proyectos ---- -->
   <div class="project-index">
     <div class="work-list">
-      <button class="work-item" data-scene="apps-web" data-target="aw-finca">
+      <a class="work-item" href="#apps-web/aw-finca" data-scene="apps-web" data-target="aw-finca">
         <img class="wi-cover" src="images/portadas/finca.webp" alt="" width="640" height="360">
         <span class="wi-text"><span class="wi-tag">App web instalable</span><span class="wi-title">Cuentas de la finca</span><span class="wi-desc">Ventas, gastos y deudas de una finca familiar, para quienes casi no usan tecnología.</span></span><span class="wi-arrow">Ver →</span>
-      </button>
-      <button class="work-item" data-scene="apps-web" data-target="aw-umng-path">
+      </a>
+      <a class="work-item" href="#apps-web/aw-umng-path" data-scene="apps-web" data-target="aw-umng-path">
         <img class="wi-cover" src="images/portadas/umng-path.webp" alt="" width="640" height="360">
         <span class="wi-text"><span class="wi-tag">App Android / Web</span><span class="wi-title">UMNG Path</span><span class="wi-desc">Encuentra la ruta más corta en el campus y entérate de los eventos del día.</span></span><span class="wi-arrow">Ver →</span>
-      </button>
+      </a>
     </div>
   </div>
 
@@ -34,7 +34,7 @@
   <!-- Cuentas de la finca. No se enlaza la app ni el repositorio: tienen las
        cuentas reales de la familia. Las capturas usan datos inventados. -->
   <div class="project-detail" id="aw-finca" hidden>
-    <button class="detail-back" data-scene="apps-web">← Volver a Apps y web</button>
+    <a class="detail-back" href="#apps-web" data-scene="apps-web">← Volver a Apps y web</a>
     <div class="detail-head"><h3>Cuentas de la finca</h3><span class="project-tag">2026</span></div>
     <div class="chips">
       <span class="chip">JavaScript</span>
@@ -117,7 +117,7 @@
 
   <!-- UMNG Path (etiqueta "En desarrollo": ver PROJECTS en script.js) -->
   <div class="project-detail" id="aw-umng-path" hidden>
-    <button class="detail-back" data-scene="apps-web">← Volver a Apps y web</button>
+    <a class="detail-back" href="#apps-web" data-scene="apps-web">← Volver a Apps y web</a>
     <div class="detail-head"><h3>UMNG Path</h3><span class="project-tag">2026</span></div>
     <div class="chips">
       <span class="chip">React</span>
